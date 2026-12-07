@@ -39,6 +39,17 @@ public class BrokerConfig extends BrokerIdentity {
     @ImportantField
     private int listenPort = 6888;
 
+    /**
+     * Whether to create the Fast Remoting server on listenPort - 2. Requires a broker restart.
+     */
+    private boolean enableFastRemotingServer = true;
+
+    /**
+     * Whether to create the HA service, including its listener, replication client and background threads.
+     * Disable only for ASYNC_MASTER without controller or slave-acting-master mode. Requires a broker restart.
+     */
+    private boolean enableHAService = true;
+
     @ImportantField
     private String brokerIP1 = NetworkUtil.getLocalAddress();
     private String brokerIP2 = NetworkUtil.getLocalAddress();
@@ -571,6 +582,8 @@ public class BrokerConfig extends BrokerIdentity {
     // make sense for rocksdb store
     private boolean persistConsumerOffsetIncrementally = false;
 
+    private long consumerOffsetBatchIntervalMs = 100;
+
     private long maxLiteSubscriptionCount = 100000;
 
     private boolean enableLitePopLog = false;
@@ -1075,6 +1088,22 @@ public class BrokerConfig extends BrokerIdentity {
 
     public void setListenPort(int listenPort) {
         this.listenPort = listenPort;
+    }
+
+    public boolean isEnableFastRemotingServer() {
+        return enableFastRemotingServer;
+    }
+
+    public void setEnableFastRemotingServer(boolean enableFastRemotingServer) {
+        this.enableFastRemotingServer = enableFastRemotingServer;
+    }
+
+    public boolean isEnableHAService() {
+        return enableHAService;
+    }
+
+    public void setEnableHAService(boolean enableHAService) {
+        this.enableHAService = enableHAService;
     }
 
     public int getLitePullMessageThreadPoolNums() {
@@ -2457,6 +2486,17 @@ public class BrokerConfig extends BrokerIdentity {
 
     public void setPersistConsumerOffsetIncrementally(boolean persistConsumerOffsetIncrementally) {
         this.persistConsumerOffsetIncrementally = persistConsumerOffsetIncrementally;
+    }
+
+    public long getConsumerOffsetBatchIntervalMs() {
+        return consumerOffsetBatchIntervalMs;
+    }
+
+    public void setConsumerOffsetBatchIntervalMs(long consumerOffsetBatchIntervalMs) {
+        if (consumerOffsetBatchIntervalMs <= 0) {
+            throw new IllegalArgumentException("consumerOffsetBatchIntervalMs must be positive");
+        }
+        this.consumerOffsetBatchIntervalMs = consumerOffsetBatchIntervalMs;
     }
 
     public long getMaxLiteSubscriptionCount() {
